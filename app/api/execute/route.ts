@@ -3,8 +3,15 @@ import { Judge0Provider } from '@/lib/compiler/judge0-provider';
 import { executeSchema } from '@/lib/compiler/validation';
 
 export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const payload = executeSchema.safeParse(await request.json());
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  try {
+    const payload = executeSchema.safeParse(body);
     if (!payload.success) {
       return NextResponse.json({ error: payload.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 });
     }
